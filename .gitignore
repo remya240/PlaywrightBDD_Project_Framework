@@ -1,0 +1,15 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+.features-gen/
+allure-results/
+logs/
+storageState/
+.env
+allure-report/
+screenshots/

@@ -1,0 +1,220 @@
+import { createBdd } from "playwright-bdd";
+import { expect } from "@playwright/test";
+import { test } from "../fixtures/fixtures.js";
+
+const { Given, When, Then } = createBdd(test);
+
+Given("Admin is on login Page", async ({ loginPage }) => {
+  await loginPage.navigateToLoginPage();
+});
+
+When(
+  "Admin clicks login button after entering  a valid credential",
+  async ({ loginPage, excelReader }) => {
+    const credentials = excelReader.getExcelData("Login", "validCredentials");
+    await loginPage.enterCredentials(
+      credentials.Username,
+      credentials.Password,credentials.Role
+    );
+  },
+);
+
+Then("Admin should land on home page", async ({ page }) => {
+  await expect(page).toHaveURL(
+    "https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/",
+  );
+});
+
+Given('Admin is on the browser', async ({page}) => {
+  
+});
+
+When('Admin enters the Valid LMS app URL', async ({loginPage}) => {
+  await loginPage.navigateToLoginPage();
+});
+
+Then('Admin should land on the login page', async ({loginPage}) => {
+  await loginPage.verifyLoginPage();
+});
+
+//login tc02
+// Given('Admin is on the browser', async ({ page }) => {
+//   expect(page).toBeDefined();
+// });
+ When('Admin enters the Invalid LMS app URL', async ({loginPage}) => {
+  await loginPage.navigateToInvalidUrl(process.env.INVALID_URL);
+});
+
+ Then('Admin should receive application error', async ({page}) => {
+  await expect(page).toHaveTitle(/No such app|Application Error|404/i);// expect(response.status()).toBe(404);
+  
+});
+
+//tc03
+Then('HTTP response >= {int}. Then the link is broken', async ({ loginPage }, arg) => {
+  const response = await loginPage.page.request.get(process.env.BASE_URL);
+  const status = response.status();
+  expect(status).toBeLessThan(arg);
+});
+
+//tc04 no seperate locator for application title as its a image 
+Then('Admin should see  LMS - Learning Management System', async ({loginPage}) => {
+  await expect(loginPage.applicationTitle).toBeVisible();
+});
+
+//tc05
+Then('Admin should see Application Logo', async ({loginPage}) => {
+  await expect(loginPage.applicationLogo).toBeVisible();
+});
+
+//tc06 No seperate locator for companyName as its an whole image thats includes logo,title and company name so i used getByRole('img') to locate it
+Then('Admin should see company name below the app name', async ({loginPage}) => {
+  await expect(loginPage.companyName).toBeVisible();
+});
+
+//tc07
+Then('Admin should see Please login to LMS application', async ({loginPage}) => {
+  await expect(loginPage.page.getByText('Please login to LMS application')).toBeVisible();
+});
+
+//tc08
+Then('Admin should see two text field', async ({loginPage}) => {
+  await expect(loginPage.textFields).toHaveCount(2);
+});
+
+//tc09
+Then('Admin should see one dropdown', async ({loginPage}) => {
+  await expect(loginPage.roleDropdown).toBeVisible();
+});
+
+//tc10
+Then('Admin should see {string} in the first text field', async ({loginPage}, arg) => {
+  await expect(loginPage.username).toHaveAccessibleName(arg);
+});
+
+//tc11
+Then('Admin should see {string} in the second text field', async ({loginPage}, arg) => {
+  await expect(loginPage.password).toHaveAccessibleName(arg);
+});
+
+//tc12
+Then('Admin should see asterisk mark\\(*) symbol next to text for user field', async ({loginPage}) => {
+  await expect(loginPage.asteriskForUserField).toBeVisible();
+  await expect(loginPage.asteriskForUserField).toContainText('*');
+});
+
+//tc13
+Then('Admin should see asterisk mark symbol next to password text', async ({loginPage}) => {
+  await expect(loginPage.asteriskForPasswordField).toBeVisible();
+  await expect(loginPage.asteriskForPasswordField).toContainText('*');
+});
+
+//tc14
+Then('Admin should see {string} placeholder in dropdown', async ({loginPage}, arg) => {
+  await expect(loginPage.roleSelect).toContainText(arg);
+});
+
+//tc15
+Then('Admin should see {string}, {string} ,{string} options in dropdown', async ({loginPage}, arg, arg1, arg2) => {
+  await loginPage.openRoleDropdown();
+  await expect(loginPage.roleOptions).toHaveText([arg, arg1, arg2]);
+}); 
+
+//tc16
+Then('Admin should see login form on the centre of the page', async ({loginPage}) => {
+  const offset = await loginPage.getFormHorizontalOffset();
+  expect(offset).toBeLessThan(10); 
+  
+});
+
+//tc17 have to fix this step 
+// Then('Username , Password labels and select the role should be left-aligned above their respective input fields', async ({loginPage}) => {
+  
+// }); 
+
+
+//tc18
+Then('Admin should see login button', async ({loginPage}) => {
+  await expect(loginPage.loginButton).toBeVisible();
+  
+});
+
+//tc19
+Then('Admin should see user text in gray color', async ({loginPage}) => {
+ await expect(loginPage.userLabel).toHaveCSS('color', 'rgba(0, 0, 0, 0.54)');
+});
+  
+
+//tc20
+Then('Admin should see password text in gray color', async ({ loginPage }) => {
+  await expect(loginPage.passwordLabel).toHaveCSS('color', 'rgba(0, 0, 0, 0.54)');
+}); 
+
+//tc22
+When('Admin clicks login button after entering special character in username', async ({loginPage}) => {
+  await loginPage.enterCredentials('!@#$%^&*()', 'validPassword', 'Admin');
+});
+
+Then('Admin should see Error message Invalid username and password Please try again', async ({loginPage}) => {
+  await expect(loginPage.loginWithSpecialCharUsername).toBeVisible();
+});
+
+//tc23
+When('Admin has entered only the password and selected a role', async ({ loginPage, excelReader }) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.enterCredentials('', credentials.Password, credentials.Role);
+}); 
+
+Then('Admin should see Error message Please enter your user name', async ({loginPage}) => {
+  await expect(loginPage.loginAttemptWithEmptyUsername).toBeVisible();
+});
+
+//tc24
+When('Admin has entered only the username and selected a role', async ({ loginPage, excelReader }) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.enterCredentials(credentials.Username, '', credentials.Role);
+}); 
+Then('Admin should see Error message Please enter your password', async ({loginPage}) => {
+  await expect(loginPage.loginAttemptWithEmptyPassword).toBeVisible();
+  
+});
+
+//tc25
+When('Admin clicks login button after entering valid username , role and wrong password', async ({ loginPage, excelReader }) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.enterCredentials(credentials.Username, 'WrongPass123', credentials.Role);
+}); 
+//tc26
+When('Admin has entered a valid username and password without selecting a role', async ({ loginPage, excelReader }) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.enterCredentials(credentials.Username, credentials.Password, '');
+}); 
+
+Then('Admin should see Error Message Please select your role', async ({ loginPage }) => {
+    await expect(loginPage.loginAttemptWithoutRole).toBeVisible(); //getByText('Select the roleSelect the role * Please select your Role')
+}); 
+
+//tc27
+When('Admin clicks login in button after selecting a invalid role and entering valid username ,password', async ({ loginPage, excelReader }) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.enterCredentials(credentials.Username, credentials.Password, 'Student');
+});
+
+Then('Admin should see Error Message Please select correct role', async ({ loginPage }) => {
+  await expect(loginPage.loginAttemptWithInvalidRole).toBeVisible();
+});
+
+When('Admin clicks login in button after entering a valid credential through keyboard', async ({loginPage, excelReader}) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.loginWithKeyboard(credentials.Username, credentials.Password, credentials.Role);
+});
+
+When('Admin clicks login in button after entering a valid credential through mouse', async ({loginPage, excelReader}) => {
+  const credentials = excelReader.getExcelData("Login", "validCredentials");
+  await loginPage.loginWithMouse(credentials.Username, credentials.Password, credentials.Role);
+});
+Then('Admin should land on homePage', async ({loginPage}) => {
+  await expect(loginPage.page).toHaveURL('https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/');
+});
+
+
